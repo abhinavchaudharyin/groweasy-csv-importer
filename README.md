@@ -150,10 +150,4 @@ Runs the backend on `:4000` and frontend on `:3000`.
 - Automated tests — given the scope, manual verification (`tsc --noEmit` on both packages, plus a
   full `next build`) was used instead.
 
-## Submission checklist
 
-- [x] Public GitHub repository
-- [x] README with setup instructions (this file)
-- [ ] Publicly hosted application — deploy `backend/` to Render/Railway and `frontend/` to Vercel
-      (set `NEXT_PUBLIC_API_BASE_URL` to the deployed backend URL, and `CORS_ORIGIN` on the
-      backend to the deployed frontend URL)
