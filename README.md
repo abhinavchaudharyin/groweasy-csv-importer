@@ -1,153 +1,454 @@
 # GrowEasy CSV Importer
 
-Upload a CSV in whatever shape it arrives — a Facebook Lead Ads export, a Google Ads export, a
-real-estate CRM dump, a sales report, or a spreadsheet someone made by hand — and get back leads
-mapped onto the GrowEasy CRM schema. Column names are never assumed; an AI model (Gemini) reads
-each row and maps it, batch by batch, according to an explicit rulebook.
+An AI-powered CSV Importer that intelligently extracts CRM lead information from **any valid CSV format** and converts it into the standardized **GrowEasy CRM schema**.
 
-```
+Instead of relying on predefined column names, the application uses **Google Gemini** to understand the structure and meaning of uploaded CSV files, making it compatible with exports from Facebook Lead Ads, Google Ads, Excel sheets, real estate CRMs, sales reports, marketing agencies, and manually created spreadsheets.
+
+---
+
+# Live Demo
+
+**Frontend:**
+https://groweasy-csv-importer-9z1x3my97-abhinavchaudharyins-projects.vercel.app/
+
+**Backend API:**
+https://groweasy-csv-importer-lohi.onrender.com
+
+**GitHub Repository:**
+https://github.com/abhinavchaudharyin/groweasy-csv-importer
+
+---
+
+# Project Structure
+
+```text
 csv-importer/
-├── backend/    Express + TypeScript API — CSV parsing, batching, AI mapping, validation
-├── frontend/   Next.js + TypeScript UI — upload, preview, confirm, results
-└── docker-compose.yml
+│
+├── backend/                 # Express + TypeScript API
+│   ├── src/
+│   ├── package.json
+│   └── tsconfig.json
+│
+├── frontend/                # Next.js + TypeScript Application
+│   ├── app/
+│   ├── components/
+│   ├── package.json
+│   └── next.config.js
+│
+├── docker-compose.yml
+└── README.md
 ```
 
-## How it works
+---
 
-1. **Upload** — drag & drop or pick a `.csv` file. Nothing is sent anywhere yet.
-2. **Preview** — the browser parses the file itself (via `papaparse`) and shows every row in a
-   scrollable, sticky-header table so you can sanity-check the file before committing to anything.
-3. **Confirm** — only once you click **Confirm & import** does the file get uploaded to the
-   backend.
-4. **Extract** — the backend re-parses the CSV itself (it never trusts the client's parse),
-   splits rows into batches, and sends each batch to Gemini with a system prompt that encodes
-   every rule from the spec: allowed `crm_status` / `data_source` values, date formatting, folding
-   extra emails/phones into `crm_note`, and skipping rows with neither an email nor a mobile
-   number.
-5. **Import** — the mapped records come back as structured JSON and render in a results table,
-   split into **Imported** and **Skipped** tabs, with total counts up top.
+# Features
 
-If a batch's AI call fails (bad JSON, schema mismatch, network error) it's retried with backoff;
-if it still fails, that batch falls back to a small heuristic column-matcher so one bad batch
-never sinks the whole import. If no `GEMINI_API_KEY` is configured at all, the whole app runs on
-the heuristic fallback instead of failing outright — useful for local dev without burning API
-quota.
+## Frontend
 
-## Prerequisites
+* Responsive UI
+* Drag & Drop CSV Upload
+* File Picker Support
+* CSV Preview before Import
+* Scrollable Responsive Tables
+* Sticky Table Headers
+* Import Progress Indicator
+* Loading States
+* Import Statistics
+* Imported & Skipped Record Tabs
 
-- Node.js 18 or later
-- A Gemini API key (free tier is fine) — get one at https://aistudio.google.com/apikey
-  - The app still runs without one, using the heuristic fallback mapper, but AI-quality mapping
-    needs a real key.
+---
 
-## Setup
+## Backend
 
-### 1. Backend
+* Express + TypeScript API
+* CSV Parsing
+* Batch AI Processing
+* Gemini-powered Intelligent Field Mapping
+* Zod Schema Validation
+* Retry Mechanism
+* Heuristic Fallback Mapping
+* Error Handling
+* Stateless Architecture
+
+---
+
+# How It Works
+
+## Step 1 — Upload CSV
+
+Users upload any valid CSV file.
+
+Examples include:
+
+* Facebook Lead Export
+* Google Ads Export
+* Excel Sheets
+* CRM Exports
+* Sales Reports
+* Marketing Agency CSVs
+* Manual Spreadsheets
+
+Nothing is sent to the backend during this step.
+
+---
+
+## Step 2 — Preview
+
+The browser parses the CSV locally using **PapaParse**.
+
+Users can preview the uploaded data inside a responsive table before importing.
+
+Features include:
+
+* Horizontal Scrolling
+* Vertical Scrolling
+* Sticky Headers
+* Responsive Layout
+
+No AI processing happens at this stage.
+
+---
+
+## Step 3 — Confirm Import
+
+Once the user clicks **Confirm Import**, the original CSV file is uploaded to the backend.
+
+The backend never trusts the frontend preview and parses the CSV again.
+
+---
+
+## Step 4 — AI Extraction
+
+The backend performs the following steps:
+
+1. Parse CSV
+2. Split records into batches
+3. Send each batch to Gemini
+4. Validate AI response
+5. Retry failed batches
+6. Apply heuristic fallback if required
+7. Return structured CRM records
+
+---
+
+## Step 5 — Display Results
+
+The frontend displays:
+
+* Imported Records
+* Skipped Records
+* Total Imported
+* Total Skipped
+
+All extracted data follows the GrowEasy CRM schema.
+
+---
+
+# AI Processing
+
+The AI is responsible for intelligently mapping different CSV structures into the following CRM fields:
+
+* created_at
+* name
+* email
+* country_code
+* mobile_without_country_code
+* company
+* city
+* state
+* country
+* lead_owner
+* crm_status
+* crm_note
+* data_source
+* possession_time
+* description
+
+The prompt strictly follows the assignment rules, including:
+
+* Allowed CRM Status values
+* Allowed Data Source values
+* Date formatting
+* Handling multiple emails
+* Handling multiple phone numbers
+* Notes extraction
+* Invalid row detection
+
+---
+
+# AI Fallback Strategy
+
+The application is designed to never fail completely.
+
+### Retry Logic
+
+If an AI batch fails because of:
+
+* Invalid JSON
+* Network Error
+* API Timeout
+* Schema Validation Failure
+
+the batch is automatically retried with exponential backoff.
+
+---
+
+### Heuristic Fallback
+
+If retries fail, or no Gemini API key is configured, the system switches to a heuristic mapper.
+
+The heuristic mapper uses:
+
+* Header Similarity Matching
+* Regular Expressions
+* Email Detection
+* Phone Detection
+* Basic Field Mapping
+
+Although less accurate than AI, it ensures the import process always completes successfully.
+
+---
+
+# Technology Stack
+
+## Frontend
+
+* Next.js
+* React
+* TypeScript
+* Tailwind CSS
+* PapaParse
+
+## Backend
+
+* Node.js
+* Express
+* TypeScript
+* Multer
+* Zod
+
+## AI
+
+* Google Gemini API
+
+## Deployment
+
+* Vercel (Frontend)
+* Render (Backend)
+
+---
+
+# Prerequisites
+
+* Node.js 18+
+* npm
+* Gemini API Key (optional but recommended)
+
+The application works without a Gemini API key by automatically switching to heuristic mapping.
+
+---
+
+# Installation
+
+## Backend
 
 ```bash
 cd backend
+
 cp .env.example .env
-# edit .env and paste your GEMINI_API_KEY
+
 npm install
+
 npm run dev
 ```
 
-The API starts on `http://localhost:4000`. Check `GET /api/health` to confirm it's up and whether
-an AI key is configured.
+The backend runs at:
 
-### 2. Frontend
+```text
+http://localhost:4000
+```
 
-In a second terminal:
+---
+
+## Frontend
 
 ```bash
 cd frontend
+
 cp .env.local.example .env.local
+
 npm install
+
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+The frontend runs at:
 
-### 3. Try it
-
-Use the sample CRM-format CSV from the assignment brief, or any messy CSV with lead-like data —
-different header names, extra columns, multiple phone numbers in one cell, free-text status
-notes, etc. — to see the mapping handle real-world mess.
-
-## Environment variables
-
-**`backend/.env`**
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `PORT` | `4000` | API port |
-| `CORS_ORIGIN` | `http://localhost:3000` | Allowed frontend origin |
-| `GEMINI_API_KEY` | _(empty)_ | Gemini API key. Blank → heuristic fallback mode |
-| `GEMINI_MODEL` | `gemini-1.5-flash` | Model used for extraction |
-| `AI_BATCH_SIZE` | `15` | Rows sent to the AI per request |
-| `AI_MAX_RETRIES` | `2` | Retries per batch before falling back |
-| `MAX_UPLOAD_MB` | `10` | Max accepted upload size |
-
-**`frontend/.env.local`**
-
-| Variable | Default | Purpose |
-|---|---|---|
-| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:4000` | Backend base URL |
-
-## Docker (optional)
-
-```bash
-GEMINI_API_KEY=your-key-here docker-compose up --build
+```text
+http://localhost:3000
 ```
 
-Runs the backend on `:4000` and frontend on `:3000`.
+---
 
-## API
+# Environment Variables
 
-### `POST /api/import`
+## Backend (.env)
 
-`multipart/form-data`, field name `file` — the raw CSV.
+| Variable       | Description             | Default               |
+| -------------- | ----------------------- | --------------------- |
+| PORT           | Backend Port            | 4000                  |
+| CORS_ORIGIN    | Allowed Frontend Origin | http://localhost:3000 |
+| GEMINI_API_KEY | Gemini API Key          | Empty                 |
+| GEMINI_MODEL   | Gemini Model            | gemini-3.5-flash      |
+| AI_BATCH_SIZE  | Batch Size              | 15                    |
+| AI_MAX_RETRIES | Retry Attempts          | 2                     |
+| MAX_UPLOAD_MB  | Upload Limit            | 10                    |
+
+---
+
+## Frontend (.env.local)
+
+| Variable                 | Description      |
+| ------------------------ | ---------------- |
+| NEXT_PUBLIC_API_BASE_URL | Backend Base URL |
+
+---
+
+# Running with Docker
+
+```bash
+GEMINI_API_KEY=your_api_key docker-compose up --build
+```
+
+Services:
+
+Frontend
+
+```text
+http://localhost:3000
+```
+
+Backend
+
+```text
+http://localhost:4000
+```
+
+---
+
+# API Endpoints
+
+## POST /api/import
+
+Accepts a CSV file using multipart/form-data.
+
+Response:
 
 ```json
 {
   "totalRows": 42,
   "totalImported": 39,
   "totalSkipped": 3,
-  "records": [ { "created_at": "...", "name": "...", "...": "..." } ],
-  "skipped": [ { "index": 7, "raw": { "...": "..." }, "reason": "No email or mobile number found in this row." } ],
+  "records": [],
+  "skipped": [],
   "warnings": [],
   "aiProvider": "gemini"
 }
 ```
 
-### `GET /api/health`
+---
+
+## GET /api/health
 
 ```json
-{ "status": "ok", "aiConfigured": true }
+{
+  "status": "ok",
+  "aiConfigured": true
+}
 ```
 
-## Design notes / trade-offs
+---
 
-- **Server re-parses the CSV.** The frontend's parse is only for the preview; the backend never
-  trusts client-supplied JSON as the source of truth, and re-validates the "must have email or
-  mobile" rule itself even after the AI has already applied it, in case the model is inconsistent.
-- **Batching, not one-shot.** Large CSVs are chunked (`AI_BATCH_SIZE`) so a single file doesn't
-  blow past model context/token limits, and a failure in one batch doesn't cost the whole import.
-- **Heuristic fallback, not a hard failure.** Both "no API key configured" and "a batch failed
-  every retry" degrade to a header-similarity + regex mapper rather than erroring out. It's
-  intentionally lower quality than the AI path — it exists so the product still works end-to-end,
-  not as a mapping strategy in its own right.
-- **Type safety end-to-end.** Both backend and frontend are TypeScript; the AI's JSON response is
-  validated against a `zod` schema before it's trusted, so a malformed model response degrades
-  into a "skipped, please retry" outcome instead of corrupting the CRM.
+# Design Decisions
 
-## Not implemented (flagged rather than silently skipped)
+### Server-side CSV Parsing
 
-- Virtualized table rendering for very large CSVs (preview currently caps the *rendered* rows at
-  200 for performance, but all rows are still sent for import).
-- A persistence layer — the app is intentionally stateless, per the assignment's optional-database
-  note.
-- Automated tests — given the scope, manual verification (`tsc --noEmit` on both packages, plus a
-  full `next build`) was used instead.
+The backend always re-parses the uploaded CSV rather than trusting frontend data.
 
+---
 
+### Batch Processing
+
+Large CSV files are divided into configurable batches to:
+
+* Reduce token usage
+* Improve performance
+* Avoid model context limits
+
+---
+
+### Type Safety
+
+Every AI response is validated using **Zod** before being accepted.
+
+Invalid AI responses are automatically retried or processed using the fallback mapper.
+
+---
+
+### Graceful Degradation
+
+The application remains functional even when:
+
+* No API key is configured
+* Gemini is unavailable
+* Network errors occur
+* AI responses fail validation
+
+---
+
+# Current Limitations
+
+* Preview rendering is capped at 200 rows for UI performance (all rows are still imported).
+* No database integration (stateless architecture).
+* No automated unit tests (manual testing performed using TypeScript compilation and production builds).
+
+---
+
+# Future Improvements
+
+* Virtualized Tables
+* Streaming CSV Parsing
+* Background Job Queue
+* WebSocket Progress Updates
+* Unit & Integration Tests
+* Authentication
+* Import History
+* Bulk CRM Export
+* Multiple AI Provider Support (OpenAI, Claude, Gemini)
+
+---
+
+# Assignment Checklist
+
+* AI-powered Field Mapping
+* Responsive Frontend
+* CSV Preview
+* Confirm Import Flow
+* Express Backend
+* Batch AI Processing
+* Retry Mechanism
+* Heuristic Fallback
+* Error Handling
+* Docker Support
+* Deployment
+* Complete README
+
+---
+
+# Author
+
+**Abhinav Kumar Chaudhary**
+
+GitHub: https://github.com/abhinavchaudharyin
+
+LinkedIn: https://linkedin.com/in/abhinavchaudharyin
